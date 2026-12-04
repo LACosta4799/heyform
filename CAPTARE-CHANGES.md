@@ -28,3 +28,24 @@ https://github.com/LACosta4799/heyform, and every page served by this version li
 - **Redirect on completion** now runs. The public form page never received the setting that
   allowed it, so the redirect configured on an ending never happened. It waits at least 0.8 s so
   the conversion events are sent before the page is left.
+
+## 2026-12-04 — partial responses
+
+- **"Partial responses" app** (Integrations tab of each form): each time the respondent answers a
+  question and moves on, what they have answered so far is posted to the app's endpoint URL, in
+  the webhook format plus `"partial": true`, `visitId` and `id: "partial-<visitId>"`. The visit id
+  is the `event_id` hidden field, the same one the completed submission carries, so the receiver
+  can tell that a visit was finished. When the form is submitted after partial responses were
+  sent, a last body with `"completed": true` and no answers says so too. Nothing is stored by HeyForm, and a failed delivery is not
+  retried: the next answer sends everything again.
+  - Server: `packages/server/src/apps/partialresponses.ts`, the `savePartialResponse` mutation
+    (`packages/server/src/resolver/endpoint/save-partial-response.resolver.ts`) and
+    `packages/server/src/utils/partial-response.ts`.
+  - Browser: `packages/webapp/src/pages/form/Render/utils/partial-response.ts`, and the new
+    `onProgress` prop of the form renderer.
+- **Consent first**: with the "Only after the terms are accepted" switch (on by default), nothing
+  leaves the browser, and nothing is passed on by the server, until a "Legal terms" question of
+  the form has been accepted.
+- File uploads, signatures and payments are never part of a partial response. Answers that fail
+  their question's validation are left out. A single opening of the form can send at most 80
+  partial responses.

@@ -225,6 +225,13 @@ export const Form: FC<FormProps> = ({
       }
     }
 
+    // The answers so far, for whoever keeps unfinished responses
+    try {
+      state.onProgress?.(values)
+    } catch (err) {
+      console.error(err)
+    }
+
     // Navigate to next form field
     dispatch({ type: 'scrollNext' })
   }

@@ -162,6 +162,7 @@ export interface IState {
     isPartial?: boolean,
     stripe?: IStripe
   ) => Promise<ISubmitResult | void>
+  onProgress?: (values: Record<string, any>) => void
 }
 
 const actions: any = {

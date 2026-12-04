@@ -36,6 +36,9 @@ export interface FormRendererProps {
     isPartial?: boolean,
     stripe?: IStripe
   ) => Promise<ISubmitResult | void>
+  // Called with all the values each time the respondent answers a question
+  // and moves on, before the form is submitted
+  onProgress?: (values: Record<string, any>) => void
 }
 
 function initStore(
@@ -108,7 +111,8 @@ export const FormRenderer: FC<FormRendererProps> = ({
   enableQuestionList,
   enableNavigationArrows,
   ssr = false,
-  onSubmit
+  onSubmit,
+  onProgress
 }) => {
   const [isAndroid, setAndroid] = useState(false)
 
@@ -144,6 +148,7 @@ export const FormRenderer: FC<FormRendererProps> = ({
       enableQuestionList: isQuestionListEnabled,
       enableNavigationArrows: isNavigationArrowsEnabled,
       onSubmit,
+      onProgress,
       ...initStore(form, locale, autoSave, allowPayment, ssr),
       query
     }),
@@ -154,6 +159,7 @@ export const FormRenderer: FC<FormRendererProps> = ({
       isQuestionListEnabled,
       isNavigationArrowsEnabled,
       onSubmit,
+      onProgress,
       form,
       locale,
       autoSave,

@@ -17,6 +17,11 @@ import { EndpointService } from '../service/endpoint'
 import { recaptchaToken } from '../utils/captcha'
 import { ConsentChoice, readConsent, saveConsent } from '../utils/consent'
 import { loadPageApps, pageAppsNeedConsent, trackPageApps } from '../utils/page-apps'
+import {
+  createPartialResponseSender,
+  partialResponseValues,
+  partialResponsesConfig
+} from '../utils/partial-response'
 import { isStripeEnabled } from '../utils/payment'
 import { newEventId, trackingHiddenFields } from '../utils/tracking-params'
 import { Uploader } from '../utils/uploader'
@@ -183,6 +188,71 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
     setIsPasswordChecked(true)
   }
 
+  // The hidden fields the form declares, plus campaign parameters, ad click
+  // ids and tag ids, read when called so the cookies of tags the respondent
+  // accepted while filling the form are included
+  function collectHiddenFields(): HiddenFieldAnswer[] {
+    const declaredHiddenFields = (form!.hiddenFields || [])
+      .map(field => {
+        const value = query[field.name]
+
+        if (helper.isValid(value)) {
+          return {
+            ...field,
+            value
+          }
+        }
+      })
+      .filter(Boolean) as HiddenFieldAnswer[]
+
+    return [
+      ...declaredHiddenFields,
+      ...trackingHiddenFields(
+        {
+          query,
+          cookie: document.cookie,
+          pageUrl: window.location.origin + window.location.pathname,
+          referrer: document.referrer,
+          eventId: eventIdRef.current
+        },
+        (form!.hiddenFields || []).map(field => field.name)
+      )
+    ]
+  }
+
+  // "Partial responses" app: what was answered so far goes out a moment after
+  // each answered question. Failures are ignored, the next answer sends again.
+  const partialConfig = partialResponsesConfig(form.integrations)
+  const partialSentRef = useRef(false)
+  const partialSenderRef = useRef(
+    createPartialResponseSender(answers => {
+      if (!openTokenRef.current) {
+        return
+      }
+
+      partialSentRef.current = true
+      EndpointService.savePartialResponse({
+        formId: form.id,
+        answers,
+        hiddenFields: collectHiddenFields(),
+        openToken: openTokenRef.current,
+        passwordToken: passwordTokenRef.current || undefined
+      }).catch(() => undefined)
+    })
+  )
+
+  function handleProgress(values: Any) {
+    if (!partialConfig) {
+      return
+    }
+
+    const answers = partialResponseValues(partialConfig, form.fields, values)
+
+    if (answers) {
+      partialSenderRef.current.push(answers)
+    }
+  }
+
   async function handleSubmit(values: Any, partialSubmission?: boolean, stripe?: Any) {
     try {
       let token: Record<string, Any> = {}
@@ -194,34 +264,10 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
 
       const file = await new Uploader(form, values, openTokenRef.current).start()
 
-      const declaredHiddenFields = (form!.hiddenFields || [])
-        .map(field => {
-          const value = query[field.name]
+      // No more partial responses once the form is being submitted
+      partialSenderRef.current.stop()
 
-          if (helper.isValid(value)) {
-            return {
-              ...field,
-              value
-            }
-          }
-        })
-        .filter(Boolean) as HiddenFieldAnswer[]
-
-      // Campaign parameters, ad click ids and tag ids, read now so the cookies
-      // of tags the respondent accepted while filling the form are included
-      const hiddenFields = [
-        ...declaredHiddenFields,
-        ...trackingHiddenFields(
-          {
-            query,
-            cookie: document.cookie,
-            pageUrl: window.location.origin + window.location.pathname,
-            referrer: document.referrer,
-            eventId: eventIdRef.current
-          },
-          (form!.hiddenFields || []).map(field => field.name)
-        )
-      ]
+      const hiddenFields = collectHiddenFields()
 
       const { clientSecret, pseudonymId } = await EndpointService.completeSubmission({
         formId: form.id,
@@ -254,6 +300,19 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
         }
       }
 
+      // Whoever received this visit's partial responses learns that it was finished
+      if (partialSentRef.current) {
+        partialSentRef.current = false
+        EndpointService.savePartialResponse({
+          formId: form.id,
+          answers: {},
+          hiddenFields: hiddenFields.filter(field => field.name === 'event_id'),
+          completed: true,
+          openToken: openTokenRef.current,
+          passwordToken: passwordTokenRef.current || undefined
+        }).catch(() => undefined)
+      }
+
       sendMessageToParent('FORM_SUBMITTED')
 
       if (!partialSubmission) {
@@ -281,6 +340,24 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
       loadPageApps(form.integrations, pageAppContext, consent === 'granted')
       openForm()
       initCaptcha().catch(console.error)
+    }
+  }, [])
+
+  // Leaving the page or switching tabs: send what is waiting right away
+  useEffect(() => {
+    const sender = partialSenderRef.current
+    const flush = () => {
+      if (document.visibilityState === 'hidden') {
+        sender.flush()
+      }
+    }
+
+    document.addEventListener('visibilitychange', flush)
+    window.addEventListener('pagehide', sender.flush)
+
+    return () => {
+      document.removeEventListener('visibilitychange', flush)
+      window.removeEventListener('pagehide', sender.flush)
     }
   }, [])
 
@@ -318,6 +395,7 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
         enableQuestionList={form.settings?.enableQuestionList}
         enableNavigationArrows={form.settings?.enableNavigationArrows}
         onSubmit={handleSubmit}
+        onProgress={handleProgress}
       />
 
       {isFormOpen && consent === null && pageAppsNeedConsent(form.integrations) && (

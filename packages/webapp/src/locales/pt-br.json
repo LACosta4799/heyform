@@ -1115,6 +1115,18 @@
             }
           }
         },
+        "partialresponses": {
+          "description": "Envia o que a pessoa já respondeu para um endereço a cada pergunta respondida, para você falar com quem começou o formulário e não terminou. O formato é o do webhook, com \"partial\": true. Arquivos, assinaturas e pagamentos nunca são enviados.",
+          "settings": {
+            "endpointUrl": {
+              "label": "URL do endpoint"
+            },
+            "requireTerms": {
+              "label": "Só depois do aceite dos termos",
+              "description": "Nada é enviado até a pessoa aceitar uma pergunta do tipo \"Termos legais\" do formulário. Coloque essa pergunta antes das que você quer guardar. Desligue apenas se você tem outra base legal para guardar respostas não concluídas."
+            }
+          }
+        },
         "metapixel": {
           "description": "Envia um PageView quando o formulário abre e um evento Lead quando ele é enviado para o seu Pixel da Meta (Facebook e Instagram), para as campanhas otimizarem por envios.",
           "settings": {

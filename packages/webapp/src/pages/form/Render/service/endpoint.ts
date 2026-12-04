@@ -1,6 +1,6 @@
 import { HiddenFieldAnswer } from '@heyform-inc/shared-types-enums'
 
-import { axios } from '../utils/axios'
+import { axios, getAnonymousId } from '../utils/axios'
 
 const OPEN_FORM_GQL = `query openForm($input: OpenFormInput!) {
   openForm(input: $input)
@@ -8,6 +8,10 @@ const OPEN_FORM_GQL = `query openForm($input: OpenFormInput!) {
 
 const VERIFY_FORM_PASSWORD_GQL = `query verifyFormPassword($input: VerifyPasswordInput!) {
   verifyFormPassword(input: $input)
+}`
+
+const SAVE_PARTIAL_RESPONSE_GQL = `mutation savePartialResponse($input: SavePartialResponseInput!) {
+  savePartialResponse(input: $input)
 }`
 
 const UPLOAD_FILE_TOKEN_GQL = `mutation uploadFileToken($input: UploadFormFileInput!) {
@@ -71,6 +75,37 @@ export class EndpointService {
       }
     })
     return result.uploadFileToken
+  }
+
+  // What the respondent has answered so far ("Partial responses" app)
+  static async savePartialResponse(input: {
+    formId: string
+    openToken: string
+    passwordToken?: string
+    answers: Record<string, Any>
+    hiddenFields: HiddenFieldAnswer[]
+    // The form was submitted
+    completed?: boolean
+  }): Promise<boolean> {
+    // fetch with keepalive, so a request made while the page is being closed
+    // still goes out
+    const response = await fetch('/graphql', {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Anonymous-ID': getAnonymousId()
+      },
+      body: JSON.stringify({
+        query: SAVE_PARTIAL_RESPONSE_GQL,
+        variables: {
+          input
+        }
+      })
+    })
+    const result = await response.json()
+
+    return result?.data?.savePartialResponse === true
   }
 
   static async completeSubmission(input: {

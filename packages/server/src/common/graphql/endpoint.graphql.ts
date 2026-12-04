@@ -76,6 +76,33 @@ export class CompleteSubmissionInput {
   recaptchaToken?: string
 }
 
+// What the respondent has answered so far, sent by the form page while the
+// "Partial responses" app is connected to the form
+@InputType()
+export class SavePartialResponseInput {
+  @Field()
+  formId: string
+
+  @Field(type => GraphQLJSONObject)
+  answers: Record<string, any>
+
+  @Field(type => [HiddenFieldAnswerInput])
+  hiddenFields: HiddenFieldAnswer[]
+
+  // The form was submitted: tells the endpoint that this visit is no longer
+  // an unfinished response
+  @Field({ nullable: true })
+  completed?: boolean
+
+  @Field()
+  openToken: string
+
+  @Field({ nullable: true })
+  @IsString()
+  @IsOptional()
+  passwordToken?: string
+}
+
 @ObjectType()
 export class CompleteSubmissionType {
   @Field({ nullable: true })

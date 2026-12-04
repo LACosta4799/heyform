@@ -29,7 +29,7 @@ function getInstance() {
   return instance
 }
 
-function getAnonymousId(): string {
+export function getAnonymousId(): string {
   let id = cookies.get(HEYFORM_ID_KEY) || store2.get(HEYFORM_ID_KEY)
 
   if (helper.isEmpty(id)) {
