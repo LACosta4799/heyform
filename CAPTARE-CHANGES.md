@@ -1,7 +1,9 @@
 # Changes in this fork
 
 This is a modified version of [HeyForm](https://github.com/heyform/heyform) v3.0.8, licensed under
-the AGPL-3.0 like the original (see `LICENSE`). Changes are on the `captare` branch.
+the AGPL-3.0 like the original (see `LICENSE`). Changes are on the `captare` branch of
+https://github.com/LACosta4799/heyform, and every page served by this version links to it in its
+`<head>` (`source-code` meta tag).
 
 ## 2026-12-04 — tracking per form
 
