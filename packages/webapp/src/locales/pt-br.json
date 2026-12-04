@@ -1114,6 +1114,62 @@
               "label": "URL do endpoint"
             }
           }
+        },
+        "metapixel": {
+          "description": "Envia um PageView quando o formulário abre e um evento Lead quando ele é enviado para o seu Pixel da Meta (Facebook e Instagram), para as campanhas otimizarem por envios.",
+          "settings": {
+            "pixelId": {
+              "label": "ID do Pixel",
+              "description": "O número do pixel (conjunto de dados) no Gerenciador de Eventos da Meta."
+            },
+            "requireConsent": {
+              "label": "Pedir aceite de cookies antes",
+              "description": "Mostra um aviso de cookies no formulário e só carrega esta tag depois que a pessoa aceita. Desligue apenas se o aceite já é pedido em outro lugar, por exemplo na página onde o formulário está incorporado."
+            }
+          }
+        },
+        "googleanalytics": {
+          "description": "Envia uma visualização de página quando o formulário abre e um evento form_submit quando ele é enviado para a sua propriedade do Google Analytics 4.",
+          "settings": {
+            "measurementId": {
+              "label": "ID da métrica",
+              "description": "Copie em Administrador → Fluxos de dados no Google Analytics. Começa com G-."
+            },
+            "requireConsent": {
+              "label": "Pedir aceite de cookies antes",
+              "description": "Mostra um aviso de cookies no formulário e só carrega esta tag depois que a pessoa aceita. Desligue apenas se o aceite já é pedido em outro lugar, por exemplo na página onde o formulário está incorporado."
+            }
+          }
+        },
+        "googleads": {
+          "description": "Registra uma conversão no Google Ads quando o formulário é enviado, para as campanhas otimizarem por envios.",
+          "settings": {
+            "conversionId": {
+              "label": "ID de conversão",
+              "description": "No Google Ads, abra a ação de conversão e escolha \"Usar o Gerenciador de tags do Google\" para ver. Começa com AW-."
+            },
+            "conversionLabel": {
+              "label": "Rótulo de conversão",
+              "description": "Aparece ao lado do ID de conversão, no mesmo lugar."
+            },
+            "requireConsent": {
+              "label": "Pedir aceite de cookies antes",
+              "description": "Mostra um aviso de cookies no formulário e só carrega esta tag depois que a pessoa aceita. Desligue apenas se o aceite já é pedido em outro lugar, por exemplo na página onde o formulário está incorporado."
+            }
+          }
+        },
+        "googletagmanager": {
+          "description": "Carrega o seu contêiner do Google Tag Manager no formulário e envia os eventos heyform_opened e heyform_submitted para a camada de dados, com form_id, form_name e event_id.",
+          "settings": {
+            "containerId": {
+              "label": "ID do contêiner",
+              "description": "Aparece no topo do seu espaço de trabalho do Google Tag Manager. Começa com GTM-."
+            },
+            "requireConsent": {
+              "label": "Pedir aceite de cookies antes",
+              "description": "Mostra um aviso de cookies no formulário e só carrega esta tag depois que a pessoa aceita. Desligue apenas se o aceite já é pedido em outro lugar, por exemplo na página onde o formulário está incorporado."
+            }
+          }
         }
       }
     },

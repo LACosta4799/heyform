@@ -17,6 +17,9 @@ declare global {
     grecaptcha: any
     plausible: any
     privatus: any
+    fbq: any
+    _fbq: any
+    dataLayer: any[]
     DEVICE_INFO: any
     TrackdeskObject: any
     heyform: {

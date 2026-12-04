@@ -15,13 +15,16 @@ import { FC, useEffect, useRef, useState } from 'react'
 
 import { EndpointService } from '../service/endpoint'
 import { recaptchaToken } from '../utils/captcha'
-import { loadPageApps, trackPageApps } from '../utils/page-apps'
+import { ConsentChoice, readConsent, saveConsent } from '../utils/consent'
+import { loadPageApps, pageAppsNeedConsent, trackPageApps } from '../utils/page-apps'
 import { isStripeEnabled } from '../utils/payment'
+import { newEventId, trackingHiddenFields } from '../utils/tracking-params'
 import { Uploader } from '../utils/uploader'
 import { helper } from '@heyform-inc/utils'
 
 import { GOOGLE_RECAPTCHA_KEY } from '@/consts/env'
 
+import { ConsentBanner } from './ConsentBanner'
 import { Loader } from './Loader'
 import { PasswordCheck } from './PasswordCheck'
 
@@ -38,6 +41,8 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
   const openTokenRef = useRef<string>('')
   const passwordTokenRef = useRef<string>('')
   const [isPasswordChecked, setIsPasswordChecked] = useState(false)
+  const eventIdRef = useRef<string>(newEventId())
+  const [consent, setConsent] = useState<ConsentChoice | null>(() => readConsent(form.id))
 
   const stripeEnabled = isStripeEnabled(form)
   const [stripeReady, setStripeReady] = useState(() => typeof (window as Any).Stripe === 'function')
@@ -155,7 +160,17 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
     }
   }
 
-  const pageAppContext = { formId: form.id, formName: form.name }
+  const pageAppContext = { formId: form.id, formName: form.name, eventId: eventIdRef.current }
+  const isFormOpen = !form.suspended && form.settings?.active === true
+
+  function handleConsent(choice: ConsentChoice) {
+    saveConsent(form.id, choice)
+    setConsent(choice)
+
+    if (choice === 'granted') {
+      loadPageApps(form.integrations, pageAppContext, true)
+    }
+  }
 
   async function openForm() {
     sendMessageToParent('FORM_OPENED')
@@ -179,7 +194,7 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
 
       const file = await new Uploader(form, values, openTokenRef.current).start()
 
-      const hiddenFields = (form!.hiddenFields || [])
+      const declaredHiddenFields = (form!.hiddenFields || [])
         .map(field => {
           const value = query[field.name]
 
@@ -191,6 +206,22 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
           }
         })
         .filter(Boolean) as HiddenFieldAnswer[]
+
+      // Campaign parameters, ad click ids and tag ids, read now so the cookies
+      // of tags the respondent accepted while filling the form are included
+      const hiddenFields = [
+        ...declaredHiddenFields,
+        ...trackingHiddenFields(
+          {
+            query,
+            cookie: document.cookie,
+            pageUrl: window.location.origin + window.location.pathname,
+            referrer: document.referrer,
+            eventId: eventIdRef.current
+          },
+          (form!.hiddenFields || []).map(field => field.name)
+        )
+      ]
 
       const { clientSecret, pseudonymId } = await EndpointService.completeSubmission({
         formId: form.id,
@@ -247,7 +278,7 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
     sendMessageToParent('FORM_LOADED')
 
     if (!form.suspended && form.settings?.active) {
-      loadPageApps(form.integrations, pageAppContext)
+      loadPageApps(form.integrations, pageAppContext, consent === 'granted')
       openForm()
       initCaptcha().catch(console.error)
     }
@@ -281,11 +312,21 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
         stripeAccountId={(form as Any).stripe?.accountId}
         autoSave={false}
         alwaysShowNextButton={true}
-        customUrlRedirects={(form.settings as Any)?.customUrlRedirects}
+        // The ending's "redirect on completion": the public form never carried this
+        // setting, so the redirect configured in the builder never ran
+        customUrlRedirects={true}
         enableQuestionList={form.settings?.enableQuestionList}
         enableNavigationArrows={form.settings?.enableNavigationArrows}
         onSubmit={handleSubmit}
       />
+
+      {isFormOpen && consent === null && pageAppsNeedConsent(form.integrations) && (
+        <ConsentBanner
+          locale={locale}
+          onAccept={() => handleConsent('granted')}
+          onDecline={() => handleConsent('denied')}
+        />
+      )}
 
       {/* Custom css */}
       {helper.isValid(form.themeSettings?.theme?.customCSS) && (

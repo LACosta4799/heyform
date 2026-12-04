@@ -17,7 +17,9 @@ export const ThankYou: FC<BlockProps> = ({ field, className, children, ...restPr
     let redirectUrl = field.properties?.redirectUrl
 
     if (state.customUrlRedirects && field.properties?.redirectOnCompletion && redirectUrl) {
-      const delay = (field.properties?.redirectDelay || 0) * 1_000
+      // Never at once: the conversion events of the form's tracking tags are
+      // sent when the form is submitted, and leaving the page would cancel them
+      const delay = Math.max((field.properties?.redirectDelay || 0) * 1_000, 800)
 
       if (!isURL(redirectUrl)) {
         redirectUrl = 'https://' + redirectUrl

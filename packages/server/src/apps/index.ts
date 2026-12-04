@@ -1,3 +1,7 @@
 export { default as webhook } from './webhook'
 export { default as googlesheets } from './googlesheets'
 export { default as privatusanalytics } from './privatusanalytics'
+export { default as metapixel } from './metapixel'
+export { default as googleanalytics } from './googleanalytics'
+export { default as googleads } from './googleads'
+export { default as googletagmanager } from './googletagmanager'

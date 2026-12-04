@@ -283,13 +283,49 @@ export function resolvePaymentConfiguration(
   }
 }
 
+// Where the respondent came from. The form page sends these with every
+// submission, read from its URL and from the cookies of the tracking tags the
+// respondent accepted, without the form owner declaring a hidden field for
+// each one. Stored with the declared hidden fields under an `auto_` id.
+export const AUTO_HIDDEN_FIELD_NAMES = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_content',
+  'utm_term',
+  'utm_id',
+  'gclid',
+  'gbraid',
+  'wbraid',
+  'gad_source',
+  'gad_campaignid',
+  'fbclid',
+  'fbp',
+  'fbc',
+  'msclkid',
+  'ttclid',
+  'campaign_id',
+  'adset_id',
+  'ad_id',
+  'matchtype',
+  'device',
+  'network',
+  'ga_client_id',
+  'ga_session_id',
+  'event_id',
+  'page_url',
+  'referrer'
+]
+export const AUTO_HIDDEN_FIELD_MAX_LENGTH = 1000
+
 export function normalizeSubmissionHiddenFields(
   definitions: HiddenField[] = [],
   submitted: HiddenFieldAnswer[] = []
 ): HiddenFieldAnswer[] {
   const used = new Set<string>()
+  const usedNames = new Set<string>()
 
-  return definitions
+  const declared = definitions
     .map(definition => {
       if (used.has(definition.id)) {
         return
@@ -304,6 +340,7 @@ export function normalizeSubmissionHiddenFields(
       }
 
       used.add(definition.id)
+      usedNames.add(definition.name)
 
       return {
         id: definition.id,
@@ -312,6 +349,32 @@ export function normalizeSubmissionHiddenFields(
       }
     })
     .filter(Boolean) as HiddenFieldAnswer[]
+
+  // A name the form declares is the form owner's: its declared field wins
+  const declaredNames = new Set(definitions.map(definition => definition.name))
+  const auto: HiddenFieldAnswer[] = []
+
+  for (const name of AUTO_HIDDEN_FIELD_NAMES) {
+    if (declaredNames.has(name) || usedNames.has(name)) {
+      continue
+    }
+
+    const answer = submitted.find(row => row?.name === name)
+    const value = typeof answer?.value === 'string' ? answer.value.trim() : ''
+
+    if (!value) {
+      continue
+    }
+
+    usedNames.add(name)
+    auto.push({
+      id: `auto_${name}`,
+      name,
+      value: value.slice(0, AUTO_HIDDEN_FIELD_MAX_LENGTH)
+    })
+  }
+
+  return [...declared, ...auto]
 }
 
 // Whether a form's submissions show the respondent's IP address: in the
