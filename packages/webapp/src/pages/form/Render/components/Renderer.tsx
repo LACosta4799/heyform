@@ -181,6 +181,24 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
     sendMessageToParent('FORM_OPENED')
     trackPageApps(form.integrations, 'FORM_OPENED', pageAppContext)
     openTokenRef.current = await EndpointService.openForm(form.id)
+    trackStep('$opened')
+  }
+
+  // Drop-off funnel: each step of this visit is reported once. Only the step
+  // is sent, never an answer, and a failure is ignored.
+  const trackedStepsRef = useRef(new Set<string>())
+
+  function trackStep(step: string) {
+    if (!openTokenRef.current || trackedStepsRef.current.has(step)) {
+      return
+    }
+
+    trackedStepsRef.current.add(step)
+    EndpointService.trackFormProgress({
+      formId: form.id,
+      openToken: openTokenRef.current,
+      step
+    }).catch(() => undefined)
   }
 
   function handlePasswordFinish(passwordToken: string) {
@@ -241,7 +259,9 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
     })
   )
 
-  function handleProgress(values: Any) {
+  function handleProgress(values: Any, fieldId: string) {
+    trackStep(fieldId)
+
     if (!partialConfig) {
       return
     }
@@ -313,6 +333,7 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
         }).catch(() => undefined)
       }
 
+      trackStep('$submitted')
       sendMessageToParent('FORM_SUBMITTED')
 
       if (!partialSubmission) {

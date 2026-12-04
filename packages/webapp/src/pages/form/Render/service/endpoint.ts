@@ -10,6 +10,10 @@ const VERIFY_FORM_PASSWORD_GQL = `query verifyFormPassword($input: VerifyPasswor
   verifyFormPassword(input: $input)
 }`
 
+const TRACK_FORM_PROGRESS_GQL = `mutation trackFormProgress($input: TrackFormProgressInput!) {
+  trackFormProgress(input: $input)
+}`
+
 const SAVE_PARTIAL_RESPONSE_GQL = `mutation savePartialResponse($input: SavePartialResponseInput!) {
   savePartialResponse(input: $input)
 }`
@@ -75,6 +79,29 @@ export class EndpointService {
       }
     })
     return result.uploadFileToken
+  }
+
+  // A step of the visit for the drop-off funnel: `$opened`, a question id
+  // or `$submitted`. No answer is sent.
+  static async trackFormProgress(input: {
+    formId: string
+    openToken: string
+    step: string
+  }): Promise<void> {
+    await fetch('/graphql', {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Anonymous-ID': getAnonymousId()
+      },
+      body: JSON.stringify({
+        query: TRACK_FORM_PROGRESS_GQL,
+        variables: {
+          input
+        }
+      })
+    })
   }
 
   // What the respondent has answered so far ("Partial responses" app)

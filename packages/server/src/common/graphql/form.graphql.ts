@@ -460,6 +460,22 @@ export class FormAnalyticType {
   averageTime: FormAnalyticResult
 }
 
+@ObjectType()
+export class FormDropoffStepType {
+  // A question id, `$opened` or `$submitted`
+  @Field()
+  step: string
+
+  @Field()
+  count: number
+}
+
+@ObjectType()
+export class FormDropoffType {
+  @Field(type => [FormDropoffStepType])
+  steps: FormDropoffStepType[]
+}
+
 @InputType()
 export class UpdateFormInput extends FormDetailInput {
   @Field({ nullable: true })

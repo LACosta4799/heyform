@@ -914,6 +914,19 @@
         "submission2_one": "{{count}} submission · {{average}} average",
         "submission2_other": "{{count}} submissions · {{average}} average",
         "noOtherText": "Everyone who chose “Other” left it blank."
+      },
+      "dropoff": {
+        "headline": "Drop-off",
+        "description": "How far respondents get: how many opened the form, answered each question and submitted it. Counted from the day this version was installed; no answers are stored for it.",
+        "opened": "Opened the form",
+        "submitted": "Submitted the form",
+        "empty": "No visits in this period yet.",
+        "visits_one": "{{count}} visit",
+        "visits_other": "{{count}} visits",
+        "ofOpened": "{{percent}}% of those who opened",
+        "lost_one": "{{count}} left here",
+        "lost_other": "{{count}} left here",
+        "biggest": "Biggest drop"
       }
     },
     "customReport": {

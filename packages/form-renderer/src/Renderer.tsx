@@ -36,9 +36,10 @@ export interface FormRendererProps {
     isPartial?: boolean,
     stripe?: IStripe
   ) => Promise<ISubmitResult | void>
-  // Called with all the values each time the respondent answers a question
-  // and moves on, before the form is submitted
-  onProgress?: (values: Record<string, any>) => void
+  // Called with all the values and the id of the question just answered each
+  // time the respondent answers one: when they move on, and right before the
+  // form is submitted from the last one
+  onProgress?: (values: Record<string, any>, fieldId: string) => void
 }
 
 function initStore(

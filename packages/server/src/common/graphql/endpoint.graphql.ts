@@ -76,6 +76,21 @@ export class CompleteSubmissionInput {
   recaptchaToken?: string
 }
 
+// A step of the visit, for the form's drop-off funnel: the form was opened, a
+// question was answered or the form was submitted. Carries no answer.
+@InputType()
+export class TrackFormProgressInput {
+  @Field()
+  formId: string
+
+  @Field()
+  @Length(1, 64)
+  step: string
+
+  @Field()
+  openToken: string
+}
+
 // What the respondent has answered so far, sent by the form page while the
 // "Partial responses" app is connected to the form
 @InputType()

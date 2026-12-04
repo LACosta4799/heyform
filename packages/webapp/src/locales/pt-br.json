@@ -885,6 +885,19 @@
         "submission2_zero": "Nenhum envio ainda · média de {{average}}",
         "submission2_one": "{{count}} envio · média de {{average}}",
         "submission2_other": "{{count}} envios · média de {{average}}"
+      },
+      "dropoff": {
+        "headline": "Desistência por pergunta",
+        "description": "Até onde as pessoas chegam: quantas abriram o formulário, responderam cada pergunta e enviaram. Contado a partir do dia em que esta versão foi instalada; nenhuma resposta é guardada para isso.",
+        "opened": "Abriram o formulário",
+        "submitted": "Enviaram o formulário",
+        "empty": "Nenhuma visita neste período ainda.",
+        "visits_one": "{{count}} visita",
+        "visits_other": "{{count}} visitas",
+        "ofOpened": "{{percent}}% de quem abriu",
+        "lost_one": "{{count}} desistiu aqui",
+        "lost_other": "{{count}} desistiram aqui",
+        "biggest": "Maior queda"
       }
     },
     "customReport": {

@@ -76,6 +76,16 @@ export const Form: FC<FormProps> = ({
     return !field.validations?.required && field.kind !== 'statement' && field.kind !== 'group'
   }, [])
 
+  // This question was answered: the answers so far, for whoever keeps
+  // unfinished responses or counts how far respondents get
+  function reportProgress(values: any) {
+    try {
+      state.onProgress?.(values, field.id)
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
   async function handleFinish(formValue: any) {
     const value = getValues ? getValues(formValue) : formValue
     const values = { ...state.values, [field.id]: value }
@@ -126,6 +136,7 @@ export const Form: FC<FormProps> = ({
 
       try {
         validateFields(fields, values)
+        reportProgress(values)
         setLoading(true)
 
         if (state.stripe) {
@@ -225,12 +236,7 @@ export const Form: FC<FormProps> = ({
       }
     }
 
-    // The answers so far, for whoever keeps unfinished responses
-    try {
-      state.onProgress?.(values)
-    } catch (err) {
-      console.error(err)
-    }
+    reportProgress(values)
 
     // Navigate to next form field
     dispatch({ type: 'scrollNext' })

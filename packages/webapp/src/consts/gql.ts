@@ -485,6 +485,17 @@ export const FORM_ANALYTIC_GQL = gql`
   }
 `
 
+export const FORM_DROPOFF_GQL = gql`
+  query formDropoff($input: FormAnalyticInput!) {
+    formDropoff(input: $input) {
+      steps {
+        step
+        count
+      }
+    }
+  }
+`
+
 export const FORM_REPORT_GQL = gql`
   query formReport($input: FormDetailInput!) {
     formReport(input: $input) {

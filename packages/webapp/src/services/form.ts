@@ -25,6 +25,7 @@ import {
   DUPLICATE_FORM_GQL,
   FORMS_GQL,
   FORM_ANALYTIC_GQL,
+  FORM_DROPOFF_GQL,
   FORM_DETAIL_GQL,
   FORM_INTEGRATIONS_GQL,
   FORM_REPORT_GQL,
@@ -168,6 +169,19 @@ export class FormService {
         }
       },
       fetchPolicy: 'cache-first'
+    })
+  }
+
+  static async dropoff(formId: string, range: string) {
+    return apollo.query({
+      query: FORM_DROPOFF_GQL,
+      variables: {
+        input: {
+          formId,
+          range
+        }
+      },
+      fetchPolicy: 'network-only'
     })
   }
 

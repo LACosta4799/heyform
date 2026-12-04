@@ -49,3 +49,16 @@ https://github.com/LACosta4799/heyform, and every page served by this version li
 - File uploads, signatures and payments are never part of a partial response. Answers that fail
   their question's validation are left out. A single opening of the form can send at most 80
   partial responses.
+
+## 2026-12-04 — drop-off funnel
+
+- **Drop-off per question** in the form's Analytics tab: how many visits opened the form, answered
+  each question and submitted it, with the question that loses the most respondents marked.
+  - The form page reports each step of a visit once (`trackFormProgress` mutation: `$opened`, a
+    question id, `$submitted`). Only the step is sent, never an answer.
+  - The server keeps one counter per form, day and step (`FormProgressModel`,
+    `packages/server/src/service/form-progress.service.ts`) and returns the totals of a period in
+    the `formDropoff` query. Counting starts when this version is installed.
+  - Screen: `packages/webapp/src/pages/form/Analytics/Dropoff.tsx`.
+- The form renderer's `onProgress` now also receives the id of the question just answered, and is
+  called for the last question right before the form is submitted.

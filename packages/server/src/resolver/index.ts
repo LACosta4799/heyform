@@ -71,6 +71,8 @@ export { AIResolver } from './form/ai.resolver'
 export { OpenFormResolver } from './endpoint/open-form.resolver'
 export { CompleteSubmissionResolver } from './endpoint/complete-submission.resolver'
 export { SavePartialResponseResolver } from './endpoint/save-partial-response.resolver'
+export { TrackFormProgressResolver } from './endpoint/track-form-progress.resolver'
+export { FormDropoffResolver } from './form/form-dropoff.resolver'
 export { FormPasswordResolver } from './endpoint/form-password.resolver'
 
 export { SubmissionsResolver } from './submission/submissions.resolver'
